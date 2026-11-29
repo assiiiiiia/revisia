@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+option java_package = "com.revisia.grpc";
+option java_multiple_files = true;
+
+service QuizAnswers {
+  rpc GetAnswerKey (AnswerKeyRequest) returns (AnswerKeyReply) {}
+}
+
+message AnswerKeyRequest {
+  int64 quiz_id = 1;
+}
+
+message AnswerKeyReply {
+  bool found = 1;
+  bool published = 2;
+  repeated QuestionKey questions = 3;
+}
+
+message QuestionKey {
+  int64 question_id = 1;
+  string text = 2;
+  int32 correct_index = 3;
+  string explanation = 4;
+}
