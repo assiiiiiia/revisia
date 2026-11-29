@@ -1,0 +1,27 @@
+type Query {
+  quizStats(quizId: ID!): QuizStats!
+}
+
+type QuizStats {
+  quizId: ID!
+  attempts: Int!
+  students: Int!
+  average: Float!
+  best: Float!
+  worst: Float!
+  distribution: [Bucket!]!
+  mostMissed: [MissedQuestion!]!
+}
+
+type Bucket {
+  label: String!
+  count: Int!
+}
+
+type MissedQuestion {
+  questionId: ID!
+  text: String!
+  wrong: Int!
+  total: Int!
+  missRate: Float!
+}
