@@ -2,63 +2,14 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { concatMap, from, switchMap, toArray } from 'rxjs';
-import { Api } from './api';
-import { Quiz } from './models';
+import { Api } from '../../core/api';
+import { Quiz } from '../../core/models';
 
 @Component({
   selector: 'app-review',
   imports: [FormsModule],
-  template: `
-    <div class="page">
-      <button class="link" (click)="back()">← Back to my quizzes</button>
-
-      @if (quiz(); as qz) {
-        <div class="row">
-          <h2>{{ qz.title }}</h2>
-          <span class="badge {{ qz.status }}">{{ qz.status }}</span>
-        </div>
-
-        @if (!locked()) {
-          <p class="hint">The AI proposed these questions. Students see nothing until you publish.</p>
-        }
-
-        @for (q of qz.questions; track q.id; let i = $index) {
-          <div class="card">
-            <label>Question {{ i + 1 }}</label>
-            <textarea [(ngModel)]="q.text" [disabled]="locked()"></textarea>
-
-            <label>Options (select the correct one)</label>
-            @for (o of q.options; track $index; let k = $index) {
-              <div class="option">
-                <input type="radio" [name]="'correct' + q.id" [value]="k"
-                       [(ngModel)]="q.correctIndex" [disabled]="locked()" />
-                <input type="text" [(ngModel)]="q.options[k]" [disabled]="locked()" />
-              </div>
-            }
-
-            <label>Explanation</label>
-            <textarea [(ngModel)]="q.explanation" [disabled]="locked()"></textarea>
-
-            @if (!locked()) {
-              <button class="danger" (click)="remove(q.id)">Delete question</button>
-            }
-          </div>
-        }
-
-        @if (!locked()) {
-          <div class="row">
-            <button class="secondary" (click)="save()" [disabled]="busy()">Save changes</button>
-            <button (click)="publish()" [disabled]="busy() || qz.questions.length === 0">
-              Publish to students
-            </button>
-          </div>
-        }
-      }
-
-      @if (message()) { <p class="notice">{{ message() }}</p> }
-      @if (error()) { <p class="error">{{ error() }}</p> }
-    </div>
-  `,
+  templateUrl: './review.html',
+  styleUrl: './review.css',
 })
 export class Review {
   private api = inject(Api);

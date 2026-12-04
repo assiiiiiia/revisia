@@ -1,0 +1,229 @@
+
+<div class="auth-page">
+
+  <div class="auth-layout">
+
+    <!-- LEFT SIDE: WELCOME -->
+    <section class="auth-welcome">
+
+      <div class="welcome-decoration decoration-one">✿</div>
+      <div class="welcome-decoration decoration-two">✧</div>
+      <div class="welcome-decoration decoration-three">♡</div>
+
+      <div class="welcome-content">
+
+        <div class="welcome-logo">
+          <span class="logo-flower">✿</span>
+          <span>RévisIA</span>
+        </div>
+
+        <span class="welcome-label">YOUR LEARNING COMPANION</span>
+
+        <h1>
+          Learning can be
+          <span>beautiful.</span>
+        </h1>
+
+        <p>
+          Discover a smarter way to learn, revise and grow.
+          Every little step brings you closer to your goals.
+        </p>
+
+        <div class="welcome-illustration">
+          <div class="illustration-circle">
+            <div class="book-icon">📚</div>
+            <span class="floating-star star-one">✦</span>
+            <span class="floating-star star-two">✧</span>
+            <span class="floating-star star-three">♡</span>
+            <span class="floating-star star-four">✿</span>
+          </div>
+        </div>
+
+        <div class="welcome-footer">
+          <span>✧</span> Learn at your own pace
+          <span>♡</span>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- RIGHT SIDE: AUTHENTICATION -->
+    <section class="auth-form-section">
+
+      <div class="auth-card">
+
+        <div class="mobile-logo">
+          <span>✿</span> RévisIA
+        </div>
+
+        <div class="form-heading">
+
+          <span class="form-eyebrow">
+            {{ mode() === 'login' ? 'WELCOME BACK' : 'JOIN OUR COMMUNITY' }}
+          </span>
+
+          <h2>
+            {{ mode() === 'login'
+              ? 'Hello again!'
+              : 'Create your account' }}
+          </h2>
+
+          <p>
+            {{ mode() === 'login'
+              ? 'We missed you. Let’s continue learning!'
+              : 'Your learning journey starts here.' }}
+          </p>
+
+        </div>
+
+
+        <!-- LOGIN / REGISTER TABS -->
+        <div class="auth-tabs">
+
+          <button
+            type="button"
+            [class.active]="mode() === 'login'"
+            (click)="changeMode('login')">
+            Log in
+          </button>
+
+          <button
+            type="button"
+            [class.active]="mode() === 'register'"
+            (click)="changeMode('register')">
+            Register
+          </button>
+
+        </div>
+
+
+        <!-- AUTHENTICATION FORM -->
+        <form #authForm="ngForm" (ngSubmit)="submit()">
+
+          @if (mode() === 'register') {
+
+            <div class="form-group">
+              <label for="fullName">Full name</label>
+
+              <input
+                id="fullName"
+                type="text"
+                name="name"
+                [(ngModel)]="name"
+                required
+                autocomplete="name"
+                placeholder="Enter your full name">
+            </div>
+
+            <div class="form-group">
+              <label for="role">I am a...</label>
+
+              <select
+                id="role"
+                name="role"
+                [(ngModel)]="role"
+                required>
+
+                <option value="STUDENT">🎓 Student</option>
+                <option value="TEACHER">🍎 Teacher</option>
+
+              </select>
+            </div>
+
+          }
+
+          <div class="form-group">
+            <label for="email">Email address</label>
+
+            <input
+              id="email"
+              type="email"
+              name="email"
+              [(ngModel)]="email"
+              required
+              email
+              autocomplete="email"
+              placeholder="example@email.com">
+          </div>
+
+
+          <div class="form-group">
+            <div class="password-label">
+              <label for="password">Password</label>
+            </div>
+
+            <div class="password-wrapper">
+
+              <input
+                id="password"
+                [type]="passwordVisible() ? 'text' : 'password'"
+                name="password"
+                [(ngModel)]="password"
+                required
+                [autocomplete]="mode() === 'login'
+                  ? 'current-password'
+                  : 'new-password'"
+                placeholder="Enter your password">
+
+              <button
+                type="button"
+                class="password-toggle"
+                (click)="togglePassword()"
+                [attr.aria-label]="passwordVisible()
+                  ? 'Hide password'
+                  : 'Show password'">
+
+                {{ passwordVisible() ? 'Hide' : 'Show' }}
+
+              </button>
+
+            </div>
+          </div>
+
+
+          <!-- ERROR MESSAGE -->
+          @if (error()) {
+            <div class="auth-error" role="alert">
+              <span>♡</span>
+              {{ error() }}
+            </div>
+          }
+
+
+          <!-- SUBMIT -->
+          <button
+            type="submit"
+            class="submit-btn"
+            [disabled]="busy() || authForm.invalid">
+
+            @if (busy()) {
+              <span class="spinner"></span>
+              Please wait...
+            } @else {
+              {{ mode() === 'login'
+                ? 'Let’s get started ✨'
+                : 'Create my account ♡' }}
+            }
+
+          </button>
+
+        </form>
+
+
+        <div class="form-divider">
+          <span></span>
+          <p>Made for curious minds</p>
+          <span></span>
+        </div>
+
+        <div class="auth-bottom">
+          <span>✿</span>
+          Small steps, wonderful progress.
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+</div>

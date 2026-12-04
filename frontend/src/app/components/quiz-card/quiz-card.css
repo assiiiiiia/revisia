@@ -1,0 +1,160 @@
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.quiz-card {
+  height: 100%;
+  min-height: 175px;
+  padding: 19px;
+  background: white;
+  border: 1px solid #eeeaf0;
+  border-radius: 17px;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.quiz-clickable {
+  cursor: pointer;
+}
+
+.quiz-clickable:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 9px 24px rgba(100,85,110,.09);
+  border-color: #ddd2e5;
+}
+
+.quiz-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.quiz-document-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #eee9f2;
+  color: #9581a2;
+}
+
+.quiz-document-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.quiz-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 30px;
+  font-size: .68rem;
+  font-weight: 900;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.quiz-status.PUBLISHED {
+  background: #e9f0e7;
+  color: #7d997f;
+}
+
+.quiz-status.DRAFT {
+  background: #f2eaf4;
+  color: #9783a1;
+}
+
+.quiz-status.GENERATING {
+  background: #e8eff3;
+  color: #7796a4;
+}
+
+.quiz-status.FAILED {
+  background: #f8e9eb;
+  color: #bd7f8b;
+}
+
+.quiz-card h3 {
+  font-size: 1.1rem;
+  margin: 17px 0 9px;
+  overflow-wrap: anywhere;
+}
+
+.quiz-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #a09aa5;
+  font-size: .76rem;
+}
+
+.meta-separator {
+  width: 4px;
+  height: 4px;
+  background: #c4bacb;
+  border-radius: 50%;
+}
+
+.quiz-card-action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 17px;
+  padding-top: 12px;
+  border-top: 1px solid #f1eef2;
+  color: #93819f;
+  font-size: .77rem;
+  font-weight: 900;
+}
+
+.quiz-card-action svg {
+  width: 17px;
+  height: 17px;
+}
+
+.generation-progress {
+  margin-top: 18px;
+}
+
+.generation-track {
+  height: 6px;
+  background: #edf0f1;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.generation-fill {
+  height: 100%;
+  width: 40%;
+  background: #a9bdc7;
+  border-radius: inherit;
+  animation: loadingSlide 1.6s ease-in-out infinite alternate;
+}
+
+.generation-progress span {
+  display: block;
+  margin-top: 8px;
+  font-size: .73rem;
+  color: #93a6ae;
+}
+
+.quiz-failed-message {
+  font-size: .77rem;
+  color: #bd7f8b;
+  margin-top: 13px;
+}
+
+@keyframes loadingSlide {
+  from { width: 15%; }
+  to { width: 95%; }
+}

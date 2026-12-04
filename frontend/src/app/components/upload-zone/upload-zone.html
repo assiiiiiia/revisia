@@ -1,0 +1,41 @@
+
+<label
+  class="upload-zone"
+  [class.over]="dragging()"
+  [class.has-file]="file()"
+  (dragenter)="onDragOver($event)"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave()"
+  (drop)="onDrop($event)"
+>
+
+  <div class="upload-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 16V4m-5 5 5-5 5 5"/>
+      <path d="M4 16v4h16v-4"/>
+    </svg>
+  </div>
+
+  @if (file()) {
+    <h3>File selected</h3>
+    <p class="upload-filename">{{ file()!.name }}</p>
+  } @else {
+    <h3>Upload your course</h3>
+    <p>Drag and drop your PDF here, or <strong>browse files</strong></p>
+  }
+
+  @if (error()) {
+    <span class="error" role="alert">{{ error() }}</span>
+  }
+
+  <span class="upload-format">PDF files only</span>
+
+  <input
+    type="file"
+    accept="application/pdf,.pdf"
+    hidden
+    (change)="onFileSelected($event)"
+  />
+
+</label>

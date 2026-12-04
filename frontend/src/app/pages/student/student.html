@@ -1,0 +1,30 @@
+<div class="page">
+  <h2>Student space</h2>
+
+  <h3>Available quizzes</h3>
+  @for (q of quizzes(); track q.id) {
+    <div class="card clickable" (click)="start(q.id)">
+      <div class="row">
+        <strong>{{ q.title }}</strong>
+        <button>Start</button>
+      </div>
+      <small class="hint">{{ q.difficulty }} · {{ q.questionCount }} questions</small>
+    </div>
+  } @empty {
+    <p class="hint">No quiz is published yet.</p>
+  }
+
+  <h3>My attempts</h3>
+  @for (a of attempts(); track a.id) {
+    <div class="card clickable" (click)="openResult(a.id)">
+      <div class="row">
+        <strong>{{ title(a.quizId) }}</strong>
+        <span>{{ a.scoreOn20 }}/20 · {{ a.correctCount }}/{{ a.total }}</span>
+      </div>
+      <small class="hint">{{ a.createdAt | date: 'short' }}</small>
+    </div>
+  } @empty {
+    <p class="hint">You have not taken any quiz yet.</p>
+  }
+</div>
+

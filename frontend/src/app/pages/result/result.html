@@ -1,0 +1,33 @@
+<div class="page">
+  <button class="link" (click)="back()">← Back to my space</button>
+
+  @if (attempt(); as a) {
+    <div class="card row">
+      <div>
+        <h2>Your result</h2>
+        <div class="score">{{ a.scoreOn20 }} / 20</div>
+        <p class="hint">{{ a.correctCount }} correct answers out of {{ a.total }}</p>
+      </div>
+      <app-result-chart [correct]="a.correctCount" [total]="a.total" />
+    </div>
+
+    <h3>Detail of your answers</h3>
+    @for (r of a.answers; track r.id; let i = $index) {
+      <div class="card">
+        <strong>{{ i + 1 }}. {{ r.questionText }}</strong>
+        @for (o of options(r.questionId); track $index; let k = $index) {
+          <div class="opt" [class.good]="k === r.correctIndex" [class.bad]="k === r.selectedIndex && !r.correct">
+            {{ o }}
+            @if (k === r.correctIndex) { ✓ }
+            @if (k === r.selectedIndex && !r.correct) { (your answer) }
+          </div>
+        }
+        @if (r.selectedIndex === -1) { <p class="error">Not answered</p> }
+        @if (r.explanation) { <p class="hint">💡 {{ r.explanation }}</p> }
+      </div>
+    }
+  }
+
+  @if (error()) { <p class="error">{{ error() }}</p> }
+</div>
+

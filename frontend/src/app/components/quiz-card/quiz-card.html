@@ -1,0 +1,64 @@
+
+<div
+  class="quiz-card"
+  [class.quiz-clickable]="canOpen()"
+  [class.quiz-generating]="quiz().status === 'GENERATING'"
+  (click)="clicked()">
+
+  <div class="quiz-card-top">
+
+    <div class="quiz-document-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 3h8l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/>
+        <path d="M14 3v5h5M8 13h8M8 17h6"/>
+      </svg>
+    </div>
+
+    <span class="quiz-status" [class]="quiz().status">
+      <span class="status-dot"></span>
+      {{ quiz().status === 'GENERATING'
+        ? 'Generating'
+        : quiz().status === 'PUBLISHED'
+          ? 'Published'
+          : quiz().status === 'FAILED'
+            ? 'Failed'
+            : 'Draft' }}
+    </span>
+
+  </div>
+
+  <h3>{{ quiz().title }}</h3>
+
+  <div class="quiz-card-meta">
+    <span>{{ quiz().difficulty | titlecase }}</span>
+    <span class="meta-separator"></span>
+    <span>{{ quiz().questionCount }} questions</span>
+  </div>
+
+  @if (quiz().status === 'GENERATING') {
+    <div class="generation-progress">
+      <div class="generation-track">
+        <div class="generation-fill"></div>
+      </div>
+      <span>AI is preparing your questions...</span>
+    </div>
+  }
+
+  @if (quiz().status === 'FAILED') {
+    <p class="quiz-failed-message">
+      Quiz generation was unsuccessful.
+    </p>
+  }
+
+  @if (canOpen()) {
+    <div class="quiz-card-action">
+      {{ quiz().status === 'DRAFT' ? 'Review quiz' : 'View quiz' }}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round">
+        <path d="M5 12h14m-6-6 6 6-6 6"/>
+      </svg>
+    </div>
+  }
+
+</div>

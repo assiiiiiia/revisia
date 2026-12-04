@@ -1,0 +1,104 @@
+
+.app-header {
+  min-height: 76px;
+  padding: 12px 5%;
+  background: rgba(255, 255, 255, .92);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.65rem;
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+.brand-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--lavender);
+  color: var(--pink-dark);
+  font-size: 1.6rem;
+}
+
+.header-right,
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--pink);
+  color: var(--primary-dark);
+  font-weight: 900;
+}
+
+.user-info div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.user-info strong {
+  font-size: .9rem;
+}
+
+.user-info small {
+  color: var(--muted);
+  font-size: .75rem;
+}
+
+.logout-btn {
+  background: #f5f0f5;
+  color: var(--primary-dark);
+}
+
+.app-main {
+  min-height: calc(100vh - 145px);
+}
+
+.app-footer {
+  padding: 22px;
+  text-align: center;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+@media (max-width: 500px) {
+  .app-header {
+    padding: 12px 15px;
+  }
+
+  .brand {
+    font-size: 1.35rem;
+  }
+
+  .user-info div {
+    display: none;
+  }
+
+  .logout-btn {
+    padding: 9px 12px;
+  }
+}
