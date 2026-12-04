@@ -30,12 +30,7 @@
 .auth-welcome {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(
-    145deg,
-    #e4e9e2,
-    #eae1eb 65%,
-    #f0e3e3
-  );
+  background: var(--gradient-welcome);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -53,22 +48,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-heading);
   font-size: 2rem;
   font-weight: 600;
   color: #81718f;
   margin-bottom: 65px;
-}
-
-.logo-flower {
-  display: grid;
-  place-items: center;
-  height: 48px;
-  width: 48px;
-  border-radius: 16px;
-  background: rgba(255,255,255,.65);
-  color: #c18e9e;
-  animation: flowerFloat 4s ease-in-out infinite;
 }
 
 .welcome-label,
@@ -104,34 +88,6 @@
   justify-content: center;
   margin: 40px 0 25px;
 }
-
-.illustration-circle {
-  position: relative;
-  width: 180px;
-  height: 180px;
-  border-radius: 50%;
-  background: rgba(255,255,255,.58);
-  display: grid;
-  place-items: center;
-  box-shadow: 0 8px 30px rgba(110, 90, 120, .08);
-  animation: flowerFloat 5s ease-in-out infinite;
-}
-
-.book-icon {
-  font-size: 5.3rem;
-  filter: drop-shadow(0 8px 7px rgba(100,80,100,.12));
-}
-
-.floating-star {
-  position: absolute;
-  font-size: 1.5rem;
-  color: #b895a8;
-}
-
-.star-one { top: 5px; right: 5px; }
-.star-two { top: 65px; left: -12px; }
-.star-three { bottom: 10px; right: 0; }
-.star-four { bottom: 40px; left: 5px; }
 
 .welcome-footer {
   display: flex;
@@ -188,7 +144,7 @@
 
 .mobile-logo {
   display: none;
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-heading);
   color: var(--primary-dark);
   font-size: 1.7rem;
   margin-bottom: 30px;
@@ -328,8 +284,8 @@
   min-height: 51px;
   margin-top: 8px;
   border-radius: 13px;
-  background: linear-gradient(115deg, #a99bb9, #c6a6b5);
-  font-family: 'Fredoka', sans-serif;
+  background: var(--gradient-brand);
+  font-family: var(--font-heading);
   font-size: 1.05rem;
   font-weight: 500;
   letter-spacing: .3px;
@@ -337,7 +293,7 @@
 }
 
 .submit-btn:hover:not(:disabled) {
-  background: linear-gradient(115deg, #9383a5, #b990a3);
+  background: var(--gradient-brand-hover);
   box-shadow: 0 9px 20px rgba(165,140,180,.25);
 }
 
@@ -396,11 +352,6 @@
   to { transform: rotate(360deg); }
 }
 
-@keyframes flowerFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-
 @keyframes errorShake {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-4px); }
@@ -453,4 +404,146 @@
   .form-heading h2 {
     font-size: 1.8rem;
   }
+}
+
+/* ---------- STEP 2: VALIDATION ---------- */
+
+.form-group input.is-invalid,
+.form-group select.is-invalid {
+  border-color: var(--danger);
+  background: #fffafb;
+}
+
+.form-group input.is-invalid:focus {
+  box-shadow: 0 0 0 3px rgba(200, 135, 145, .18);
+}
+
+.field-error {
+  display: block;
+  margin-top: 6px;
+  color: #b87583;
+  font-size: .78rem;
+  font-weight: 700;
+  animation: popIn .25s ease;
+}
+
+/* ---------- PASSWORD STRENGTH ---------- */
+
+.strength {
+  margin-top: 10px;
+}
+
+.strength small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .76rem;
+}
+
+.strength-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.strength-bars span {
+  height: 5px;
+  border-radius: 10px;
+  background: #eeeaf1;
+  transition: background .3s var(--ease);
+}
+
+.strength-bars[data-level='1'] span.on { background: var(--danger); }
+.strength-bars[data-level='2'] span.on { background: #e0c27e; }
+.strength-bars[data-level='3'] span.on { background: var(--sage-dark); }
+.strength-bars[data-level='4'] span.on { background: var(--success); }
+
+/* ---------- ROLE CARDS ---------- */
+
+.group-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #605b67;
+  font-size: .86rem;
+  font-weight: 800;
+}
+
+.role-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.form-group .role-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  border: 1px solid #eee9f0;
+  border-radius: 14px;
+  background: #fbfafc;
+  transition: border-color .2s, background .2s, transform .2s;
+}
+
+.form-group .role-card:hover {
+  border-color: #c7b5d6;
+  transform: translateY(-2px);
+}
+
+.form-group .role-card.selected {
+  border-color: var(--primary);
+  background: #f3edf7;
+}
+
+.form-group .role-card:has(input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.role-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.role-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: var(--lavender);
+  color: var(--primary-dark);
+  transition: background .2s, color .2s;
+}
+
+.role-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.form-group .role-card.selected .role-icon {
+  background: #fff;
+  color: var(--pink-dark);
+}
+
+.role-card small {
+  color: var(--muted);
+  font-size: .72rem;
+}
+/* ---------- LANGUAGE SWITCH POSITION ---------- */
+
+.auth-form-section {
+  position: relative;
+}
+
+.lang-corner {
+  position: absolute;
+  top: 22px;
+  right: 24px;
 }

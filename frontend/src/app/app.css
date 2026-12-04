@@ -15,16 +15,9 @@
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  display: inline-flex;
   text-decoration: none;
-  font-family: 'Fredoka', sans-serif;
-  font-size: 1.65rem;
-  color: var(--primary-dark);
-  font-weight: 600;
 }
-
 .brand-icon {
   width: 42px;
   height: 42px;

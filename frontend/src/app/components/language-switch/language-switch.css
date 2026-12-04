@@ -1,0 +1,34 @@
+:host {
+  display: inline-block;
+}
+
+.lang-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #f1edf4;
+}
+
+.lang-switch button {
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: .76rem;
+  font-weight: 800;
+  letter-spacing: .5px;
+  box-shadow: none;
+}
+
+.lang-switch button:hover:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+  color: var(--primary-dark);
+}
+
+.lang-switch button.active {
+  background: #fff;
+  color: var(--primary-dark);
+  box-shadow: 0 2px 8px rgba(100, 85, 110, .12);
+}

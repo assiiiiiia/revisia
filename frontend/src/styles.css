@@ -1,6 +1,4 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap');
-
 :root {
   --primary: #9b8cae;
   --primary-dark: #80718f;
@@ -28,6 +26,18 @@
 
   --radius: 20px;
   --radius-sm: 12px;
+    /* typography */
+  --font-heading: 'Fredoka', sans-serif;
+  --font-body: 'Nunito', sans-serif;
+
+  /* gradients */
+  --gradient-brand: linear-gradient(115deg, #a99bb9, #c6a6b5);
+  --gradient-brand-hover: linear-gradient(115deg, #9383a5, #b990a3);
+  --gradient-welcome: linear-gradient(145deg, #e4e9e2, #eae1eb 65%, #f0e3e3);
+
+  /* focus + motion */
+  --focus-ring: 0 0 0 3px rgba(155, 140, 174, .35);
+  --ease: cubic-bezier(.4, 0, .2, 1);
 }
 
 * {
@@ -41,13 +51,13 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: 'Nunito', sans-serif;
+  font-family: var(--font-body);
   background: var(--background);
   color: var(--text);
 }
 
 h1, h2, h3, h4 {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-heading);
   color: var(--text);
   font-weight: 500;
 }
@@ -303,7 +313,7 @@ label {
 }
 
 .score {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-heading);
   font-size: 2.6rem;
   font-weight: 600;
   color: var(--primary-dark);
@@ -385,4 +395,40 @@ label {
     transition-duration: .01ms !important;
     scroll-behavior: auto !important;
   }
+}
+/* ---------- accessibility helpers ---------- */
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 300;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--primary-dark);
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+  transition: top .2s var(--ease);
+}
+
+.skip-link:focus {
+  top: 12px;
 }

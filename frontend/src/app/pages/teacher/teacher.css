@@ -28,7 +28,7 @@
   padding: 0 9px;
   margin-bottom: 45px;
   text-decoration: none;
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-heading);
   font-size: 1.65rem;
   font-weight: 600;
   color: #85738f;
@@ -122,7 +122,7 @@
 
 .sidebar-help strong {
   color: #756b80;
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-heading);
   font-size: 1rem;
 }
 
@@ -396,7 +396,7 @@
 }
 
 .teacher-stat-card strong {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--font-heading);
   font-size: 1.65rem;
   color: #635b6b;
 }

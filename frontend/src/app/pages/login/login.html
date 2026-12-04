@@ -1,47 +1,35 @@
-
 <div class="auth-page">
-
   <div class="auth-layout">
 
     <!-- LEFT SIDE: WELCOME -->
     <section class="auth-welcome">
 
-      <div class="welcome-decoration decoration-one">✿</div>
-      <div class="welcome-decoration decoration-two">✧</div>
-      <div class="welcome-decoration decoration-three">♡</div>
+      <div class="welcome-decoration decoration-one" aria-hidden="true">✿</div>
+      <div class="welcome-decoration decoration-two" aria-hidden="true">✧</div>
+      <div class="welcome-decoration decoration-three" aria-hidden="true">♡</div>
 
       <div class="welcome-content">
 
         <div class="welcome-logo">
-          <span class="logo-flower">✿</span>
-          <span>RévisIA</span>
+          <app-logo size="lg" />
         </div>
 
-        <span class="welcome-label">YOUR LEARNING COMPANION</span>
+        <span class="welcome-label">{{ 'login.label' | t }}</span>
 
         <h1>
-          Learning can be
-          <span>beautiful.</span>
+          {{ 'login.heroLine1' | t }}
+          <span>{{ 'login.heroLine2' | t }}</span>
         </h1>
 
-        <p>
-          Discover a smarter way to learn, revise and grow.
-          Every little step brings you closer to your goals.
-        </p>
+        <p>{{ 'login.heroText' | t }}</p>
 
         <div class="welcome-illustration">
-          <div class="illustration-circle">
-            <div class="book-icon">📚</div>
-            <span class="floating-star star-one">✦</span>
-            <span class="floating-star star-two">✧</span>
-            <span class="floating-star star-three">♡</span>
-            <span class="floating-star star-four">✿</span>
-          </div>
+          <app-auth-illustration />
         </div>
 
         <div class="welcome-footer">
-          <span>✧</span> Learn at your own pace
-          <span>♡</span>
+          <span aria-hidden="true">✧</span> {{ 'login.heroFooter' | t }}
+          <span aria-hidden="true">♡</span>
         </div>
 
       </div>
@@ -51,161 +39,212 @@
     <!-- RIGHT SIDE: AUTHENTICATION -->
     <section class="auth-form-section">
 
+      <div class="lang-corner">
+        <app-language-switch />
+      </div>
+
       <div class="auth-card">
 
         <div class="mobile-logo">
-          <span>✿</span> RévisIA
+          <app-logo />
         </div>
 
         <div class="form-heading">
-
           <span class="form-eyebrow">
-            {{ mode() === 'login' ? 'WELCOME BACK' : 'JOIN OUR COMMUNITY' }}
+            {{ (mode() === 'login' ? 'login.eyebrowLogin' : 'login.eyebrowRegister') | t }}
           </span>
 
           <h2>
-            {{ mode() === 'login'
-              ? 'Hello again!'
-              : 'Create your account' }}
+            {{ (mode() === 'login' ? 'login.titleLogin' : 'login.titleRegister') | t }}
           </h2>
 
           <p>
-            {{ mode() === 'login'
-              ? 'We missed you. Let’s continue learning!'
-              : 'Your learning journey starts here.' }}
+            {{ (mode() === 'login' ? 'login.subtitleLogin' : 'login.subtitleRegister') | t }}
           </p>
-
         </div>
 
 
         <!-- LOGIN / REGISTER TABS -->
-        <div class="auth-tabs">
-
-          <button
-            type="button"
-            [class.active]="mode() === 'login'"
-            (click)="changeMode('login')">
-            Log in
+        <div class="auth-tabs" role="tablist">
+          <button type="button" role="tab"
+                  [attr.aria-selected]="mode() === 'login'"
+                  [class.active]="mode() === 'login'"
+                  (click)="changeMode('login')">
+            {{ 'login.tabLogin' | t }}
           </button>
 
-          <button
-            type="button"
-            [class.active]="mode() === 'register'"
-            (click)="changeMode('register')">
-            Register
+          <button type="button" role="tab"
+                  [attr.aria-selected]="mode() === 'register'"
+                  [class.active]="mode() === 'register'"
+                  (click)="changeMode('register')">
+            {{ 'login.tabRegister' | t }}
           </button>
-
         </div>
 
 
         <!-- AUTHENTICATION FORM -->
-        <form #authForm="ngForm" (ngSubmit)="submit()">
+        <form #authForm="ngForm" (ngSubmit)="submit(authForm)" novalidate>
 
           @if (mode() === 'register') {
 
             <div class="form-group">
-              <label for="fullName">Full name</label>
+              <label for="fullName">{{ 'login.name' | t }}</label>
 
               <input
                 id="fullName"
                 type="text"
                 name="name"
                 [(ngModel)]="name"
+                #nameCtrl="ngModel"
                 required
+                minlength="2"
                 autocomplete="name"
-                placeholder="Enter your full name">
+                [placeholder]="'login.namePlaceholder' | t"
+                [class.is-invalid]="showError(nameCtrl)"
+                [attr.aria-invalid]="showError(nameCtrl)"
+                aria-describedby="nameError">
+
+              @if (showError(nameCtrl)) {
+                <small class="field-error" id="nameError">
+                  {{ 'login.nameError' | t }}
+                </small>
+              }
             </div>
 
             <div class="form-group">
-              <label for="role">I am a...</label>
+              <span class="group-label" id="roleLabel">{{ 'login.role' | t }}</span>
 
-              <select
-                id="role"
-                name="role"
-                [(ngModel)]="role"
-                required>
+              <div class="role-options" role="radiogroup" aria-labelledby="roleLabel">
 
-                <option value="STUDENT">🎓 Student</option>
-                <option value="TEACHER">🍎 Teacher</option>
+                <label class="role-card" [class.selected]="role === 'STUDENT'">
+                  <input type="radio" name="role" value="STUDENT" [(ngModel)]="role">
+                  <span class="role-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 9.5 12 5l10 4.5-10 4.5L2 9.5Z"/>
+                      <path d="M6 11.7V16c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.3"/>
+                      <path d="M22 9.5V15"/>
+                    </svg>
+                  </span>
+                  <strong>{{ 'login.student' | t }}</strong>
+                  <small>{{ 'login.studentHint' | t }}</small>
+                </label>
 
-              </select>
+                <label class="role-card" [class.selected]="role === 'TEACHER'">
+                  <input type="radio" name="role" value="TEACHER" [(ngModel)]="role">
+                  <span class="role-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="11" rx="2"/>
+                      <path d="M7.5 8.5h6M7.5 11.5h3.5"/>
+                      <path d="M12 15v3.5M8.5 20h7"/>
+                    </svg>
+                  </span>
+                  <strong>{{ 'login.teacher' | t }}</strong>
+                  <small>{{ 'login.teacherHint' | t }}</small>
+                </label>
+
+              </div>
             </div>
 
           }
 
           <div class="form-group">
-            <label for="email">Email address</label>
+            <label for="email">{{ 'login.email' | t }}</label>
 
             <input
               id="email"
               type="email"
               name="email"
               [(ngModel)]="email"
+              #emailCtrl="ngModel"
               required
-              email
+              pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
               autocomplete="email"
-              placeholder="example@email.com">
+              [placeholder]="'login.emailPlaceholder' | t"
+              [class.is-invalid]="showError(emailCtrl)"
+              [attr.aria-invalid]="showError(emailCtrl)"
+              aria-describedby="emailError">
+
+            @if (showError(emailCtrl)) {
+              <small class="field-error" id="emailError">
+                @if (emailCtrl.errors?.['required']) {
+                  {{ 'login.emailRequired' | t }}
+                } @else {
+                  {{ 'login.emailInvalid' | t }}
+                }
+              </small>
+            }
           </div>
 
 
           <div class="form-group">
-            <div class="password-label">
-              <label for="password">Password</label>
-            </div>
+            <label for="password">{{ 'login.password' | t }}</label>
 
             <div class="password-wrapper">
-
               <input
                 id="password"
                 [type]="passwordVisible() ? 'text' : 'password'"
                 name="password"
                 [(ngModel)]="password"
+                #passwordCtrl="ngModel"
                 required
-                [autocomplete]="mode() === 'login'
-                  ? 'current-password'
-                  : 'new-password'"
-                placeholder="Enter your password">
+                [minlength]="mode() === 'register' ? 6 : 0"
+                [autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'"
+                [placeholder]="'login.passwordPlaceholder' | t"
+                [class.is-invalid]="showError(passwordCtrl)"
+                [attr.aria-invalid]="showError(passwordCtrl)"
+                aria-describedby="passwordError">
 
               <button
                 type="button"
                 class="password-toggle"
                 (click)="togglePassword()"
-                [attr.aria-label]="passwordVisible()
-                  ? 'Hide password'
-                  : 'Show password'">
-
-                {{ passwordVisible() ? 'Hide' : 'Show' }}
-
+                [attr.aria-label]="(passwordVisible() ? 'login.hidePassword' : 'login.showPassword') | t">
+                {{ (passwordVisible() ? 'login.hide' : 'login.show') | t }}
               </button>
-
             </div>
+
+            @if (showError(passwordCtrl)) {
+              <small class="field-error" id="passwordError">
+                @if (passwordCtrl.errors?.['required']) {
+                  {{ 'login.passwordRequired' | t }}
+                } @else {
+                  {{ 'login.passwordShort' | t }}
+                }
+              </small>
+            }
+
+            @if (mode() === 'register' && password().length > 0) {
+              <div class="strength" aria-live="polite">
+                <div class="strength-bars" [attr.data-level]="passwordScore()">
+                  @for (n of [1, 2, 3, 4]; track n) {
+                    <span [class.on]="passwordScore() >= n"></span>
+                  }
+                </div>
+                <small>{{ 'login.strength' | t }} <strong>{{ strengthKey() | t }}</strong></small>
+              </div>
+            }
           </div>
 
 
-          <!-- ERROR MESSAGE -->
+          <!-- SERVER ERROR -->
           @if (error()) {
             <div class="auth-error" role="alert">
-              <span>♡</span>
-              {{ error() }}
+              <span aria-hidden="true">♡</span>
+              {{ error() | t }}
             </div>
           }
 
 
           <!-- SUBMIT -->
-          <button
-            type="submit"
-            class="submit-btn"
-            [disabled]="busy() || authForm.invalid">
-
+          <button type="submit" class="submit-btn" [disabled]="busy()">
             @if (busy()) {
               <span class="spinner"></span>
-              Please wait...
+              {{ 'login.wait' | t }}
             } @else {
-              {{ mode() === 'login'
-                ? 'Let’s get started ✨'
-                : 'Create my account ♡' }}
+              {{ (mode() === 'login' ? 'login.submitLogin' : 'login.submitRegister') | t }}
             }
-
           </button>
 
         </form>
@@ -213,13 +252,13 @@
 
         <div class="form-divider">
           <span></span>
-          <p>Made for curious minds</p>
+          <p>{{ 'login.divider' | t }}</p>
           <span></span>
         </div>
 
         <div class="auth-bottom">
-          <span>✿</span>
-          Small steps, wonderful progress.
+          <span aria-hidden="true">✿</span>
+          {{ 'login.bottom' | t }}
         </div>
 
       </div>

@@ -1,0 +1,37 @@
+:host {
+  display: inline-flex;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: .55em;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--primary-dark);
+}
+
+.logo-mark {
+  display: grid;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: .6em;
+  background: var(--lavender);
+  color: var(--pink-dark);
+}
+
+.logo-mark svg {
+  width: 62%;
+  height: 62%;
+}
+
+.logo-text strong {
+  font-weight: 600;
+  color: var(--pink-dark);
+}
+
+.logo[data-size='sm'] { font-size: 1.15rem; }
+.logo[data-size='lg'] { font-size: 2rem; }

@@ -1,12 +1,16 @@
+<a class="skip-link" href="#main">{{ 'app.skip' | t }}</a>
+
 @if (!isTeacherArea()) {
   @if (session.user(); as u) {
     <header class="app-header">
-      <a class="brand" [routerLink]="u.role === 'TEACHER' ? '/teacher' : '/student'">
-        <span class="brand-icon">✿</span>
-        <span>RévisIA</span>
+      <a class="brand" [routerLink]="u.role === 'TEACHER' ? '/teacher' : '/student'"
+         [attr.aria-label]="'app.home' | t">
+        <app-logo />
       </a>
 
       <div class="header-right">
+        <app-language-switch />
+
         <div class="user-info">
           <span class="user-avatar">
             {{ u.name.charAt(0).toUpperCase() }}
@@ -14,24 +18,24 @@
 
           <div>
             <strong>{{ u.name }}</strong>
-            <small>{{ u.role === 'TEACHER' ? 'Teacher space' : 'Student space' }}</small>
+            <small>{{ (u.role === 'TEACHER' ? 'app.teacherSpace' : 'app.studentSpace') | t }}</small>
           </div>
         </div>
 
         <button type="button" class="logout-btn" (click)="logout()">
-          <span>↪</span> Log out
+          <span aria-hidden="true">↪</span> {{ 'app.logout' | t }}
         </button>
       </div>
     </header>
   }
 }
 
-<main class="app-main">
+<main id="main" class="app-main">
   <router-outlet />
 </main>
 
 @if (!isTeacherArea()) {
   <footer class="app-footer">
-    Made with ♡ for curious minds
+    {{ 'app.footer' | t }}
   </footer>
 }
