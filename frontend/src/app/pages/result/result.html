@@ -1,33 +1,129 @@
-<div class="page">
-  <button class="link" (click)="back()">← Back to my space</button>
+<div class="result-page">
+  <button type="button" class="back" (click)="back()">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M19 12H5m0 0l6-6m-6 6l6 6" />
+    </svg>
+    <span>{{ 'result.back' | t }}</span>
+  </button>
 
-  @if (attempt(); as a) {
-    <div class="card row">
-      <div>
-        <h2>Your result</h2>
-        <div class="score">{{ a.scoreOn20 }} / 20</div>
-        <p class="hint">{{ a.correctCount }} correct answers out of {{ a.total }}</p>
+  @if (loading()) {
+    <p class="muted">{{ 'result.loading' | t }}</p>
+  } @else if (error()) {
+    <p class="alert" role="alert">{{ error() | t }}</p>
+  } @else if (attempt(); as a) {
+    <section [class]="'summary-hero t-' + tier()">
+      <div class="score-medal">
+        <span class="medal-ring">
+          <svg class="medal-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path [attr.d]="tierIcon()" />
+          </svg>
+        </span>
+        <div class="score-readout">
+          <strong>{{ a.scoreOn20 }}</strong>
+          <small>/ 20</small>
+        </div>
+        <span class="score-caption">{{ 'result.scoreLabel' | t }}</span>
       </div>
-      <app-result-chart [correct]="a.correctCount" [total]="a.total" />
-    </div>
 
-    <h3>Detail of your answers</h3>
-    @for (r of a.answers; track r.id; let i = $index) {
-      <div class="card">
-        <strong>{{ i + 1 }}. {{ r.questionText }}</strong>
-        @for (o of options(r.questionId); track $index; let k = $index) {
-          <div class="opt" [class.good]="k === r.correctIndex" [class.bad]="k === r.selectedIndex && !r.correct">
-            {{ o }}
-            @if (k === r.correctIndex) { ✓ }
-            @if (k === r.selectedIndex && !r.correct) { (your answer) }
-          </div>
+      <div class="summary-body">
+        <span class="eyebrow">{{ 'result.eyebrow' | t }}</span>
+        <h1>{{ ('result.cheer' + (tier() === 'great' ? 'Great' : tier() === 'ok' ? 'Ok' : 'Low') + 'Title') | t }}</h1>
+        <p class="lead">
+          {{ ('result.cheer' + (tier() === 'great' ? 'Great' : tier() === 'ok' ? 'Ok' : 'Low') + 'Text') | t }}
+        </p>
+
+        <div class="meta-row">
+          <span class="pill">
+            <svg class="ico-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
+            </svg>
+            {{ 'result.correctSummary' | t: { correct: a.correctCount, total: a.total } }}
+          </span>
+          <span class="pill muted-pill">
+            <svg class="ico-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
+            </svg>
+            {{ a.createdAt | date: 'medium' }}
+          </span>
+        </div>
+
+        <div class="hero-actions">
+          <button type="button" class="btn primary" (click)="retake()">
+            <svg class="ico-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>{{ 'result.retake' | t }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-art">
+        <img [src]="moodImage()" alt="" />
+      </div>
+    </section>
+
+    @if (a.answers?.length) {
+      <section class="answers">
+        @for (item of a.answers; track $index; let i = $index) {
+          <article [class]="item.correct ? 'ans is-right' : 'ans is-wrong'">
+            <header class="ans-head">
+              <span class="ans-num">{{ i + 1 }}</span>
+              <h2 class="ans-q">{{ item.questionText }}</h2>
+              <span class="ans-status">
+                @if (item.correct) {
+                  <svg class="ico-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>{{ 'result.correctAnswer' | t }}</span>
+                } @else {
+                  <svg class="ico-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                  <span>{{ 'result.yourAnswer' | t }}</span>
+                }
+              </span>
+            </header>
+
+            <div class="ans-grid">
+              <div class="box">
+                <small>{{ 'result.yourAnswer' | t }}</small>
+                <p>
+                  @if (item.selectedIndex !== null && item.selectedIndex !== undefined) {
+                    <strong>{{ letters[item.selectedIndex] }}</strong>
+                  } @else {
+                    <span class="muted">—</span>
+                  }
+                </p>
+              </div>
+
+              @if (!item.correct) {
+                <div class="box right-box">
+                  <small>{{ 'result.correctAnswer' | t }}</small>
+                  <p>
+                    @if (item.correctIndex !== null && item.correctIndex !== undefined) {
+                      <strong>{{ letters[item.correctIndex] }}</strong>
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </p>
+                </div>
+              }
+            </div>
+
+            @if (item.explanation) {
+              <div class="explanation">
+                <svg class="ico-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div>
+                  <strong>{{ 'result.explanation' | t }}</strong>
+                  <p>{{ item.explanation }}</p>
+                </div>
+              </div>
+            }
+          </article>
         }
-        @if (r.selectedIndex === -1) { <p class="error">Not answered</p> }
-        @if (r.explanation) { <p class="hint">💡 {{ r.explanation }}</p> }
-      </div>
+      </section>
     }
   }
-
-  @if (error()) { <p class="error">{{ error() }}</p> }
 </div>
-

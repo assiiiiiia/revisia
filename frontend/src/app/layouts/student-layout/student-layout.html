@@ -1,0 +1,20 @@
+<div class="student-layout">
+  <header class="student-topbar">
+    <a class="brand" routerLink="/student" [attr.aria-label]="'app.home' | t">
+      <app-logo />
+    </a>
+    <div class="topbar-right">
+      <app-language-switch />
+      <div class="profile">
+        <span class="avatar">{{ initial() }}</span>
+        <div class="who">
+          <strong>{{ name() }}</strong>
+          <small>{{ 'student.account' | t }}</small>
+        </div>
+      </div>
+      <button type="button" class="logout" (click)="logout()">{{ 'app.logout' | t }}</button>
+    </div>
+  </header>
+
+  <main><router-outlet /></main>
+</div>

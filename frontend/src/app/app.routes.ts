@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import { Login } from './pages/login/login';
 import { TeacherLayout } from './layouts/teacher-layout/teacher-layout';
+import { StudentLayout } from './layouts/student-layout/student-layout';
 import { Teacher } from './pages/teacher/teacher';
 import { Analytics } from './pages/analytics/analytics';
 import { Review } from './pages/review/review';
@@ -13,7 +14,6 @@ import { studentGuard, teacherGuard } from './core/guards';
 export const routes: Routes = [
   { path: '', component: Login },
 
-  // every teacher page lives inside the layout (sidebar + top bar)
   {
     path: 'teacher',
     component: TeacherLayout,
@@ -25,9 +25,17 @@ export const routes: Routes = [
     ],
   },
 
-  { path: 'student', component: Student, canActivate: [studentGuard] },
-  { path: 'student/quiz/:id', component: TakeQuiz, canActivate: [studentGuard] },
-  { path: 'student/result/:id', component: Result, canActivate: [studentGuard] },
+  // every student page lives inside the student layout (top bar)
+  {
+    path: 'student',
+    component: StudentLayout,
+    canActivate: [studentGuard],
+    children: [
+      { path: '', component: Student },
+      { path: 'quiz/:id', component: TakeQuiz },
+      { path: 'result/:id', component: Result },
+    ],
+  },
 
   { path: '**', redirectTo: '' },
 ];

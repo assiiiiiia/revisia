@@ -1,50 +1,103 @@
-<div class="page">
-  <button class="link" (click)="back()">← Back to my quizzes</button>
+<div class="review">
+  <button type="button" class="back" (click)="back()">← {{ 'review.back' | t }}</button>
+
+  @if (loading()) {
+    <p class="muted">{{ 'review.loading' | t }}</p>
+  }
 
   @if (quiz(); as qz) {
-    <div class="row">
-      <h2>{{ qz.title }}</h2>
-      <span class="badge {{ qz.status }}">{{ qz.status }}</span>
-    </div>
+    <header class="hero">
+      <div class="hero-body">
+        <span class="eyebrow">{{ 'review.eyebrow' | t }}</span>
+        <h1>{{ qz.title }}</h1>
+        <div class="chips">
+          <span [class]="'chip ' + qz.status">{{ ('status.' + qz.status) | t }}</span>
+          <span class="chip">{{ ('difficulty.' + qz.difficulty) | t }}</span>
+          <span class="chip">{{ 'quiz.questions' | t: { n: qz.questions.length } }}</span>
+        </div>
+        <p>{{ (locked() ? 'review.locked' : 'review.subtitle') | t }}</p>
+      </div>
+    </header>
 
-    @if (!locked()) {
-      <p class="hint">The AI proposed these questions. Students see nothing until you publish.</p>
-    }
+    <section class="help">
+      <button type="button" class="help-toggle" [attr.aria-expanded]="showHelp()"
+              (click)="showHelp.set(!showHelp())">
+        ▶ {{ (showHelp() ? 'review.helpHide' : 'review.help') | t }}
+      </button>
+      @if (showHelp()) {
+        <p class="muted">{{ 'review.helpText' | t }}</p>
+        <video controls preload="none" poster="/media/review-help.jpg">
+          <source src="/media/review-help.mp4" type="video/mp4" />
+          {{ 'review.videoFallback' | t }}
+        </video>
+      }
+    </section>
 
     @for (q of qz.questions; track q.id; let i = $index) {
-      <div class="card">
-        <label>Question {{ i + 1 }}</label>
-        <textarea [(ngModel)]="q.text" [disabled]="locked()"></textarea>
+      <article class="q">
+        <div class="q-head">
+          <span class="q-num">{{ i + 1 }}</span>
+          <label [attr.for]="'q' + q.id">{{ 'review.questionLabel' | t }}</label>
+          @if (!locked()) {
+            <button type="button" class="ghost danger" (click)="remove(q.id)">
+              {{ 'review.delete' | t }}
+            </button>
+          }
+        </div>
+        <textarea [id]="'q' + q.id" rows="2" [(ngModel)]="q.text"
+                  (ngModelChange)="touch()" [disabled]="locked()"></textarea>
 
-        <label>Options (select the correct one)</label>
+        <span class="label">{{ 'review.options' | t }}
+          <small>{{ 'review.optionsHint' | t }}</small></span>
         @for (o of q.options; track $index; let k = $index) {
-          <div class="option">
+          <div class="opt" [class.correct]="q.correctIndex === k">
             <input type="radio" [name]="'correct' + q.id" [value]="k"
-                   [(ngModel)]="q.correctIndex" [disabled]="locked()" />
-            <input type="text" [(ngModel)]="q.options[k]" [disabled]="locked()" />
+                   [(ngModel)]="q.correctIndex" (ngModelChange)="touch()"
+                   [disabled]="locked()" [attr.aria-label]="'review.correct' | t" />
+            <span class="letter">{{ letters[k] }}</span>
+            <input type="text" [(ngModel)]="q.options[k]" (ngModelChange)="touch()"
+                   [disabled]="locked()" />
           </div>
         }
 
-        <label>Explanation</label>
-        <textarea [(ngModel)]="q.explanation" [disabled]="locked()"></textarea>
-
-        @if (!locked()) {
-          <button class="danger" (click)="remove(q.id)">Delete question</button>
-        }
+        <label class="label" [attr.for]="'e' + q.id">{{ 'review.explanation' | t }}</label>
+        <textarea [id]="'e' + q.id" rows="2" [(ngModel)]="q.explanation"
+                  (ngModelChange)="touch()" [disabled]="locked()"></textarea>
+      </article>
+    } @empty {
+      <div class="empty">
+        <h3>{{ 'review.emptyTitle' | t }}</h3>
+        <p>{{ 'review.emptyText' | t }}</p>
       </div>
+    }
+
+    @if (locked() && message()) {
+      <p class="banner ok" role="status">{{ message() | t }}</p>
     }
 
     @if (!locked()) {
-      <div class="row">
-        <button class="secondary" (click)="save()" [disabled]="busy()">Save changes</button>
-        <button (click)="publish()" [disabled]="busy() || qz.questions.length === 0">
-          Publish to students
-        </button>
+      <div class="actions">
+        @if (error()) {
+          <span class="msg bad" role="alert">{{ error() | t }}</span>
+        } @else if (message()) {
+          <span class="msg ok" role="status">{{ message() | t }}</span>
+        } @else if (dirty()) {
+          <span class="msg">{{ 'review.unsaved' | t }}</span>
+        } @else {
+          <span></span>
+        }
+        <div class="buttons">
+          <button type="button" class="btn secondary" (click)="save()" [disabled]="busy()">
+            {{ (busy() ? 'review.saving' : 'review.save') | t }}
+          </button>
+          <button type="button" class="btn primary" (click)="publish()"
+                  [disabled]="busy() || qz.questions.length === 0">
+            {{ 'review.publish' | t }}
+          </button>
+        </div>
       </div>
     }
+  } @else if (error()) {
+    <p class="banner bad" role="alert">{{ error() | t }}</p>
   }
-
-  @if (message()) { <p class="notice">{{ message() }}</p> }
-  @if (error()) { <p class="error">{{ error() }}</p> }
 </div>
-

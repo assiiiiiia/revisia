@@ -1,30 +1,182 @@
-<div class="page">
-  <h2>Student space</h2>
+<div class="student">
+  <!-- HERO: greeting + encouragement + illustration -->
+  <section class="hero">
+    <span class="deco ring-deco"></span>
+    <span class="deco blob-deco"></span>
+    <svg class="deco sp sp1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c.8 6.3 4.7 10.2 11 11-6.3.8-10.2 4.7-11 11-.8-6.3-4.7-10.2-11-11 6.3-.8 10.2-4.7 11-11z" /></svg>
+    <svg class="deco sp sp2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c.8 6.3 4.7 10.2 11 11-6.3.8-10.2 4.7-11 11-.8-6.3-4.7-10.2-11-11 6.3-.8 10.2-4.7 11-11z" /></svg>
+    <svg class="deco sp sp3" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c.8 6.3 4.7 10.2 11 11-6.3.8-10.2 4.7-11 11-.8-6.3-4.7-10.2-11-11 6.3-.8 10.2-4.7 11-11z" /></svg>
+    <svg class="deco plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" /></svg>
 
-  <h3>Available quizzes</h3>
-  @for (q of quizzes(); track q.id) {
-    <div class="card clickable" (click)="start(q.id)">
-      <div class="row">
-        <strong>{{ q.title }}</strong>
-        <button>Start</button>
+    <div class="hero-text">
+      <p class="hello">{{ 'student.welcome' | t: { name: name() } }}</p>
+      <h1>{{ ('cheer.' + level() + '.title') | t }}</h1>
+      <p class="lead">{{ ('cheer.' + level() + '.text') | t }}</p>
+      <div class="hero-actions">
+        <button type="button" class="btn" (click)="scrollTo('available')">
+          {{ 'student.cta' | t }}
+        </button>
+        @if (taken() > 0) {
+          <button type="button" class="btn ghost" (click)="scrollTo('results')">
+            {{ 'student.ctaResults' | t }}
+          </button>
+        }
       </div>
-      <small class="hint">{{ q.difficulty }} · {{ q.questionCount }} questions</small>
     </div>
-  } @empty {
-    <p class="hint">No quiz is published yet.</p>
+
+    <div class="hero-art">
+      <img [src]="image()" alt="" />
+    </div>
+  </section>
+
+  @if (failed()) {
+    <p class="alert" role="alert">{{ 'student.loadError' | t }}</p>
   }
 
-  <h3>My attempts</h3>
-  @for (a of attempts(); track a.id) {
-    <div class="card clickable" (click)="openResult(a.id)">
-      <div class="row">
-        <strong>{{ title(a.quizId) }}</strong>
-        <span>{{ a.scoreOn20 }}/20 · {{ a.correctCount }}/{{ a.total }}</span>
+  <!-- OVERVIEW: ring + tiles + recent scores -->
+  <section class="overview">
+    <article class="panel ring-card">
+      <div class="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ring-bg" cx="60" cy="60" r="52" />
+          <circle [class]="'ring-fg ' + level()" cx="60" cy="60" r="52" [style.stroke-dashoffset]="ringOffset()" />
+        </svg>
+        <div class="ring-value">
+          <strong>{{ shownAverage() }}</strong>
+          <small>/ 20</small>
+        </div>
       </div>
-      <small class="hint">{{ a.createdAt | date: 'short' }}</small>
-    </div>
-  } @empty {
-    <p class="hint">You have not taken any quiz yet.</p>
-  }
+      <span class="ring-label">{{ 'student.statAverage' | t }}</span>
+    </article>
+
+    <article class="panel tiles">
+      @for (s of tiles(); track s.label) {
+        <div class="tile">
+          <span [class]="'tile-icon ' + s.tone">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="s.icon" /></svg>
+          </span>
+          <div class="tile-text">
+            <span>{{ s.label | t }}</span>
+            <small>{{ s.hint | t }}</small>
+          </div>
+          <strong>{{ s.value }}</strong>
+        </div>
+      }
+    </article>
+
+    <article class="panel recent">
+      <h3>{{ 'student.recent' | t }}</h3>
+      <p>{{ 'student.recentHint' | t }}</p>
+      <div class="bars">
+        @for (a of recent(); track a.id; let i = $index) {
+          <div class="bar-col">
+            <div class="bar-track">
+              <span
+                [class]="'bar ' + scoreClass(a.scoreOn20)"
+                [style.height.%]="a.scoreOn20 * 5"
+                [style.--i]="i"
+              ></span>
+            </div>
+            <small>{{ a.scoreOn20 }}</small>
+          </div>
+        } @empty {
+          @for (n of ghosts; track n) {
+            <span class="ghost-bar" [style.height.%]="25 + n * 12"></span>
+          }
+        }
+      </div>
+      @if (recent().length === 0) {
+        <p class="empty-note">{{ 'student.recentEmpty' | t }}</p>
+      }
+    </article>
+  </section>
+
+  <!-- AVAILABLE QUIZZES -->
+  <section class="block" id="available">
+    <header class="block-head">
+      <div>
+        <h2>{{ 'student.availableTitle' | t }}</h2>
+        <p>{{ 'student.availableText' | t }}</p>
+      </div>
+      <span class="count">{{ quizzes().length }}</span>
+    </header>
+
+    @if (loading()) {
+      <p class="muted">{{ 'student.loading' | t }}</p>
+    } @else if (quizzes().length === 0) {
+      <div class="empty">
+        <img src="/images/mood-start.svg" alt="" />
+        <h3>{{ 'student.noQuizTitle' | t }}</h3>
+        <p>{{ 'student.noQuizText' | t }}</p>
+      </div>
+    } @else {
+      <div class="quiz-grid">
+        @for (q of quizzes(); track q.id) {
+          <article [class]="'quiz d-' + q.difficulty">
+            <div class="quiz-top">
+              <span class="quiz-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 3h7l5 5v13H7z" />
+                  <path d="M14 3v5h5M10 15l2 2 3.5-4.5" />
+                </svg>
+              </span>
+            </div>
+            <div class="quiz-body">
+              <div class="chips">
+                <span class="chip">{{ ('difficulty.' + q.difficulty) | t }}</span>
+                <span class="chip">{{ 'quiz.questions' | t: { n: q.questionCount } }}</span>
+              </div>
+              <h3>{{ q.title }}</h3>
+              <div class="quiz-foot">
+                @if (bestByQuiz().has(q.id)) {
+                  <span class="tag done">{{ 'student.best' | t: { score: bestByQuiz().get(q.id) ?? 0 } }}</span>
+                } @else {
+                  <span class="tag">{{ 'student.new' | t }}</span>
+                }
+                <button type="button" class="btn" (click)="start(q.id)">
+                  {{ (bestByQuiz().has(q.id) ? 'student.retake' : 'student.start') | t }}
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- MY RESULTS -->
+  <section class="block" id="results">
+    <header class="block-head">
+      <div>
+        <h2>{{ 'student.resultsTitle' | t }}</h2>
+        <p>{{ 'student.resultsText' | t }}</p>
+      </div>
+    </header>
+
+    @if (!loading() && attempts().length === 0) {
+      <div class="empty">
+        <img src="/images/mood-start.svg" alt="" />
+        <h3>{{ 'student.noResultsTitle' | t }}</h3>
+        <p>{{ 'student.noResultsText' | t }}</p>
+      </div>
+    } @else {
+      <ul class="results">
+        @for (a of attempts(); track a.id) {
+          <li>
+            <button type="button" class="result" (click)="openResult(a.id)">
+              <span [class]="'badge ' + scoreClass(a.scoreOn20)">{{ a.scoreOn20 }}</span>
+              <div class="result-main">
+                <strong>{{ titleOf(a.quizId) }}</strong>
+                <small>{{ a.createdAt | date: 'medium' }} · {{ 'student.correctOf' | t: { correct: a.correctCount, total: a.total } }}</small>
+                <div class="meter">
+                  <span [class]="scoreClass(a.scoreOn20)" [style.width.%]="a.scoreOn20 * 5"></span>
+                </div>
+              </div>
+              <span class="view">{{ 'student.view' | t }} <i>→</i></span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
 </div>
-

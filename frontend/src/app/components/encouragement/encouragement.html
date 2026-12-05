@@ -1,0 +1,7 @@
+<section [class]="'cheer ' + level()">
+  <img [src]="image()" alt="" />
+  <div>
+    <h2>{{ ('cheer.' + level() + '.title') | t }}</h2>
+    <p>{{ ('cheer.' + level() + '.text') | t }}</p>
+  </div>
+</section>
