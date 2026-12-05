@@ -18,18 +18,18 @@
   </div>
 
   @if (file()) {
-    <h3>File selected</h3>
+    <h3>{{ 'upload.selected' | t }}</h3>
     <p class="upload-filename">{{ file()!.name }}</p>
   } @else {
-    <h3>Upload your course</h3>
-    <p>Drag and drop your PDF here, or <strong>browse files</strong></p>
+    <h3>{{ 'upload.title' | t }}</h3>
+    <p>{{ 'upload.drag' | t }} <strong>{{ 'upload.browse' | t }}</strong></p>
   }
 
   @if (error()) {
-    <span class="error" role="alert">{{ error() }}</span>
+    <span class="error" role="alert">{{ error() | t }}</span>
   }
 
-  <span class="upload-format">PDF files only</span>
+  <span class="upload-format">{{ 'upload.pdfOnly' | t }}</span>
 
   <input
     type="file"

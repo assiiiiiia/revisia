@@ -1,0 +1,196 @@
+<div class="analytics">
+
+  <!-- PAGE HEADER -->
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">{{ 'analytics.eyebrow' | t }}</span>
+      <h1>{{ 'analytics.title' | t }}</h1>
+      <p>{{ 'analytics.subtitle' | t }}</p>
+    </div>
+
+    @if (quizzes().length) {
+      <div class="quiz-picker">
+        <label for="quizPicker">{{ 'analytics.quiz' | t }}</label>
+        <select id="quizPicker" [ngModel]="selectedId()" (ngModelChange)="select($event)">
+          @for (q of quizzes(); track q.id) {
+            <option [ngValue]="q.id">{{ q.title }}</option>
+          }
+        </select>
+      </div>
+    }
+  </header>
+
+
+  @if (loadingQuizzes()) {
+
+    <p class="state" role="status">{{ 'analytics.loading' | t }}</p>
+
+  } @else if (quizzes().length === 0) {
+
+    <!-- NO PUBLISHED QUIZ -->
+    <div class="empty-card">
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18"/>
+          <path d="m7 14 4-4 4 3 6-7"/>
+        </svg>
+      </div>
+      <h2>{{ 'analytics.noQuizTitle' | t }}</h2>
+      <p>{{ 'analytics.noQuizText' | t }}</p>
+      <a class="empty-action" routerLink="/teacher" fragment="my-quizzes">
+        {{ 'analytics.noQuizCta' | t }}
+      </a>
+    </div>
+
+  } @else {
+
+    @if (error()) {
+      <div class="state state-error" role="alert">{{ error() | t }}</div>
+    }
+
+    @if (loading()) {
+      <p class="state" role="status">{{ 'analytics.loading' | t }}</p>
+    }
+
+    @if (stats(); as s) {
+
+      <!-- KEY NUMBERS -->
+      <section class="kpis">
+
+        <div class="kpi">
+          <div class="kpi-icon lavender" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="4" width="14" height="17" rx="3"/>
+              <path d="M9 4V3h6v1M9 13l2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <span>{{ 'analytics.attempts' | t }}</span>
+            <strong>{{ s.attempts }}</strong>
+          </div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-icon blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="8" r="3.2"/>
+              <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>
+              <path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.4c1.8.8 3 2.6 3 4.6"/>
+            </svg>
+          </div>
+          <div>
+            <span>{{ 'analytics.students' | t }}</span>
+            <strong>{{ s.students }}</strong>
+          </div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-icon pink" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
+            </svg>
+          </div>
+          <div>
+            <span>{{ 'analytics.average' | t }}</span>
+            <strong>{{ s.average }}</strong>
+            <small>{{ 'analytics.outOf' | t }}</small>
+          </div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-icon sage" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 19V5M6 11l6-6 6 6"/>
+            </svg>
+          </div>
+          <div>
+            <span>{{ 'analytics.best' | t }}</span>
+            <strong>{{ s.best }}</strong>
+            <small>{{ 'analytics.outOf' | t }}</small>
+          </div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-icon rose" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M6 13l6 6 6-6"/>
+            </svg>
+          </div>
+          <div>
+            <span>{{ 'analytics.lowest' | t }}</span>
+            <strong>{{ s.worst }}</strong>
+            <small>{{ 'analytics.outOf' | t }}</small>
+          </div>
+        </div>
+
+      </section>
+
+
+      @if (s.attempts === 0) {
+
+        <!-- NO ATTEMPT YET -->
+        <div class="empty-card">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5l3 2"/>
+            </svg>
+          </div>
+          <h2>{{ 'analytics.noAttemptsTitle' | t }}</h2>
+          <p>{{ 'analytics.noAttemptsText' | t }}</p>
+        </div>
+
+      } @else {
+
+        <div class="panels">
+
+          <!-- SCORE DISTRIBUTION -->
+          <section class="panel">
+            <h2>{{ 'analytics.distribution' | t }}</h2>
+            <p class="panel-hint">{{ 'analytics.distributionHint' | t }}</p>
+
+            <div class="chart-box">
+              <canvas #distributionCanvas></canvas>
+            </div>
+          </section>
+
+          <!-- MOST MISSED QUESTIONS -->
+          <section class="panel">
+            <h2>{{ 'analytics.missed' | t }}</h2>
+            <p class="panel-hint">{{ 'analytics.missedHint' | t }}</p>
+
+            <ol class="missed-list">
+              @for (m of s.mostMissed; track m.questionId; let i = $index) {
+                <li>
+                  <span class="rank">{{ i + 1 }}</span>
+
+                  <div class="missed-body">
+                    <p>{{ m.text }}</p>
+                    <div class="missed-bar">
+                      <div [style.width.%]="m.missRate"></div>
+                    </div>
+                    <small>{{ 'analytics.wrongOf' | t: { wrong: m.wrong, total: m.total } }}</small>
+                  </div>
+
+                  <strong class="rate">{{ m.missRate }}%</strong>
+                </li>
+              }
+            </ol>
+          </section>
+
+        </div>
+
+      }
+
+    }
+
+  }
+
+</div>

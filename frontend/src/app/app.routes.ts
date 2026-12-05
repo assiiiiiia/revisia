@@ -1,20 +1,33 @@
 import { Routes } from '@angular/router';
+
 import { Login } from './pages/login/login';
+import { TeacherLayout } from './layouts/teacher-layout/teacher-layout';
 import { Teacher } from './pages/teacher/teacher';
+import { Analytics } from './pages/analytics/analytics';
 import { Review } from './pages/review/review';
 import { Student } from './pages/student/student';
-import { studentGuard, teacherGuard } from './core/guards';
 import { TakeQuiz } from './pages/take-quiz/take-quiz';
 import { Result } from './pages/result/result';
-import { Dashboard } from './pages/dashboard/dashboard';
+import { studentGuard, teacherGuard } from './core/guards';
 
 export const routes: Routes = [
   { path: '', component: Login },
-  { path: 'teacher', component: Teacher, canActivate: [teacherGuard] },
-  { path: 'teacher/review/:id', component: Review, canActivate: [teacherGuard] },
-  { path: 'teacher/dashboard', component: Dashboard, canActivate: [teacherGuard] },
+
+  // every teacher page lives inside the layout (sidebar + top bar)
+  {
+    path: 'teacher',
+    component: TeacherLayout,
+    canActivate: [teacherGuard],
+    children: [
+      { path: '', component: Teacher },
+      { path: 'analytics', component: Analytics },
+      { path: 'review/:id', component: Review },
+    ],
+  },
+
   { path: 'student', component: Student, canActivate: [studentGuard] },
   { path: 'student/quiz/:id', component: TakeQuiz, canActivate: [studentGuard] },
   { path: 'student/result/:id', component: Result, canActivate: [studentGuard] },
+
   { path: '**', redirectTo: '' },
 ];

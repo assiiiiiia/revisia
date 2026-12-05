@@ -1,26 +1,20 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router } from '@angular/router';
 import { interval } from 'rxjs';
 
 import { Api } from '../../core/api';
 import { Session } from '../../core/session';
+import { I18n } from '../../core/i18n';
+import { TPipe } from '../../core/t.pipe';
 import { Quiz } from '../../core/models';
 import { UploadZone } from '../../components/upload-zone/upload-zone';
 import { QuizCard } from '../../components/quiz-card/quiz-card';
-import { TeacherAnalytics } from '../../components/teacher-analytics/teacher-analytics';
 
 @Component({
   selector: 'app-teacher',
-  imports: [
-    FormsModule,
-    UploadZone,
-    QuizCard,
-    TeacherAnalytics,
-    RouterLink,
-    RouterLinkActive,
-  ],
+  imports: [FormsModule, UploadZone, QuizCard, TPipe],
   templateUrl: './teacher.html',
   styleUrls: ['./teacher.css', './teacher-list.css'],
 })
@@ -28,6 +22,7 @@ export class Teacher {
   private api = inject(Api);
   private session = inject(Session);
   private router = inject(Router);
+  private i18n = inject(I18n);
   private toastTimer?: ReturnType<typeof setTimeout>;
 
   toastType = signal<'success' | 'error'>('success');
@@ -46,34 +41,19 @@ export class Teacher {
   difficulty = 'medium';
   count = 10;
 
-  teacherName = computed(
-    () => this.session.user()?.name ?? 'Teacher'
-  );
+  teacherName = computed(() => this.session.user()?.name ?? 'Teacher');
 
   totalQuizzes = computed(() => this.quizzes().length);
-
-  publishedCount = computed(
-    () => this.quizzes().filter(q => q.status === 'PUBLISHED').length
-  );
-
-  draftCount = computed(
-    () => this.quizzes().filter(q => q.status === 'DRAFT').length
-  );
-
-  generatingCount = computed(
-    () => this.quizzes().filter(q => q.status === 'GENERATING').length
-  );
+  publishedCount = computed(() => this.quizzes().filter((q) => q.status === 'PUBLISHED').length);
+  draftCount = computed(() => this.quizzes().filter((q) => q.status === 'DRAFT').length);
+  generatingCount = computed(() => this.quizzes().filter((q) => q.status === 'GENERATING').length);
 
   filteredQuizzes = computed(() => {
     const term = this.search().toLowerCase().trim();
 
-    return this.quizzes().filter(q => {
+    return this.quizzes().filter((q) => {
       const matchesSearch = q.title.toLowerCase().includes(term);
-
-      const matchesFilter =
-        this.activeFilter() === 'ALL' ||
-        q.status === this.activeFilter();
-
+      const matchesFilter = this.activeFilter() === 'ALL' || q.status === this.activeFilter();
       return matchesSearch && matchesFilter;
     });
   });
@@ -81,33 +61,24 @@ export class Teacher {
   constructor() {
     this.load();
 
+    // while a quiz is being generated, check every 3 seconds
     interval(3000)
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
-        if (this.generatingCount() > 0) {
-          this.load();
-        }
+        if (this.generatingCount() > 0) this.load();
       });
   }
 
-  showToast(
-    message: string,
-    type: 'success' | 'error' = 'success'
-  ) {
+  showToast(message: string, type: 'success' | 'error' = 'success') {
     this.notice.set('');
     this.error.set('');
 
-    if (this.toastTimer) {
-      clearTimeout(this.toastTimer);
-    }
+    if (this.toastTimer) clearTimeout(this.toastTimer);
 
     this.toastType.set(type);
 
-    if (type === 'success') {
-      this.notice.set(message);
-    } else {
-      this.error.set(message);
-    }
+    if (type === 'success') this.notice.set(message);
+    else this.error.set(message);
 
     this.toastTimer = setTimeout(() => {
       this.notice.set('');
@@ -126,14 +97,14 @@ export class Teacher {
         const previous = this.quizzes();
 
         for (const q of list) {
-          const old = previous.find(b => b.id === q.id);
+          const old = previous.find((b) => b.id === q.id);
 
           if (old?.status === 'GENERATING' && q.status === 'DRAFT') {
-            this.showToast(`"${q.title}" is ready for review.`, 'success');
+            this.showToast(this.i18n.t('teacher.toastReady', { title: q.title }), 'success');
           }
 
           if (old?.status === 'GENERATING' && q.status === 'FAILED') {
-            this.showToast(`Generation failed for "${q.title}".`, 'error');
+            this.showToast(this.i18n.t('teacher.toastFailed', { title: q.title }), 'error');
           }
         }
 
@@ -142,10 +113,11 @@ export class Teacher {
       },
       error: () => {
         this.loading.set(false);
-        this.showToast('Unable to load your quizzes. Please try again.', 'error');
-      }
+        this.showToast(this.i18n.t('teacher.toastLoadError'), 'error');
+      },
     });
   }
+
   upload() {
     const selectedFile = this.file();
     const user = this.session.user();
@@ -153,7 +125,7 @@ export class Teacher {
     if (!selectedFile || !user || this.uploading()) return;
 
     if (this.count < 5 || this.count > 20) {
-      this.showToast('Choose between 5 and 20 questions.', 'error');
+      this.showToast(this.i18n.t('teacher.toastCount'), 'error');
       return;
     }
 
@@ -161,46 +133,31 @@ export class Teacher {
     this.notice.set('');
     this.error.set('');
 
-    this.api.uploadCourse(
-      selectedFile,
-      this.difficulty,
-      this.count,
-      user.id
-    ).subscribe({
+    this.api.uploadCourse(selectedFile, this.difficulty, this.count, user.id).subscribe({
       next: () => {
         this.uploading.set(false);
         this.file.set(null);
-        this.showToast(
-          'Your course was uploaded successfully. Quiz generation has started.',
-          'success'
-        );
+        this.showToast(this.i18n.t('teacher.toastUploaded'), 'success');
         this.load();
       },
       error: (e) => {
         this.uploading.set(false);
         this.showToast(
-          typeof e.error === 'string'
+          typeof e.error === 'string' && e.error
             ? e.error
-            : e.error?.message || 'Upload failed. Please try again.',
-          'error'
+            : e.error?.message || this.i18n.t('teacher.toastUploadFailed'),
+          'error',
         );
-      }
+      },
     });
   }
 
-scrollTo(sectionId: string): void {
-  document.getElementById(sectionId)?.scrollIntoView({
-    behavior: 'smooth',
-    block: 'start'
-  });
-}
+  scrollTo(sectionId: string): void {
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
   openQuiz(q: Quiz) {
     this.router.navigate(['/teacher/review', q.id]);
-  }
-
-  openDashboard() {
-    this.router.navigate(['/teacher/dashboard']);
   }
 
   setFilter(filter: string) {
@@ -212,16 +169,8 @@ scrollTo(sectionId: string): void {
   }
 
   dismissNotice() {
-    if (this.toastTimer) {
-      clearTimeout(this.toastTimer);
-    }
+    if (this.toastTimer) clearTimeout(this.toastTimer);
     this.notice.set('');
     this.error.set('');
   }
-
-  logout() {
-    this.session.clear();
-    this.router.navigate(['/']);
-  }
- 
 }

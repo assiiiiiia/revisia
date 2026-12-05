@@ -1,4 +1,3 @@
-
 <div
   class="quiz-card"
   [class.quiz-clickable]="canOpen()"
@@ -17,13 +16,7 @@
 
     <span class="quiz-status" [class]="quiz().status">
       <span class="status-dot"></span>
-      {{ quiz().status === 'GENERATING'
-        ? 'Generating'
-        : quiz().status === 'PUBLISHED'
-          ? 'Published'
-          : quiz().status === 'FAILED'
-            ? 'Failed'
-            : 'Draft' }}
+      {{ ('status.' + quiz().status) | t }}
     </span>
 
   </div>
@@ -31,9 +24,9 @@
   <h3>{{ quiz().title }}</h3>
 
   <div class="quiz-card-meta">
-    <span>{{ quiz().difficulty | titlecase }}</span>
+    <span>{{ ('difficulty.' + quiz().difficulty) | t }}</span>
     <span class="meta-separator"></span>
-    <span>{{ quiz().questionCount }} questions</span>
+    <span>{{ quiz().questionCount }} {{ 'quiz.questions' | t }}</span>
   </div>
 
   @if (quiz().status === 'GENERATING') {
@@ -41,19 +34,19 @@
       <div class="generation-track">
         <div class="generation-fill"></div>
       </div>
-      <span>AI is preparing your questions...</span>
+      <span>{{ 'quiz.preparing' | t }}</span>
     </div>
   }
 
   @if (quiz().status === 'FAILED') {
     <p class="quiz-failed-message">
-      Quiz generation was unsuccessful.
+      {{ 'quiz.failed' | t }}
     </p>
   }
 
   @if (canOpen()) {
     <div class="quiz-card-action">
-      {{ quiz().status === 'DRAFT' ? 'Review quiz' : 'View quiz' }}
+      {{ (quiz().status === 'DRAFT' ? 'quiz.review' : 'quiz.view') | t }}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
            stroke-width="1.8" stroke-linecap="round">
         <path d="M5 12h14m-6-6 6 6-6 6"/>

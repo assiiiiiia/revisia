@@ -1,7 +1,7 @@
 import { Component, input, output, signal } from '@angular/core';
-
+import { TPipe } from '../../core/t.pipe';
 @Component({
-  imports: [],
+  imports: [TPipe],
   selector: 'app-upload-zone',
   styleUrl: './upload-zone.css',
   templateUrl: './upload-zone.html',
@@ -43,7 +43,7 @@ export class UploadZone {
       return;
     }
 
-    this.error.set('');
+    this.error.set('upload.errorPdf');
     this.picked.emit(file);
   }
 }

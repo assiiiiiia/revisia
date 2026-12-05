@@ -1,11 +1,10 @@
-
 import { Component, input, output } from '@angular/core';
-import { TitleCasePipe } from '@angular/common';
 import { Quiz } from '../../core/models';
+import { TPipe } from '../../core/t.pipe';
 
 @Component({
   selector: 'app-quiz-card',
-  imports: [TitleCasePipe],
+  imports: [TPipe],
   templateUrl: './quiz-card.html',
   styleUrl: './quiz-card.css',
 })

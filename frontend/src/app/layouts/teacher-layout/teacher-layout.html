@@ -1,0 +1,125 @@
+<div class="teacher-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="teacher-sidebar">
+
+    <a class="teacher-brand" routerLink="/teacher" [attr.aria-label]="'app.home' | t">
+      <app-logo class="brand-full" />
+      <app-logo class="brand-icon" [iconOnly]="true" />
+    </a>
+
+    <div class="sidebar-caption">{{ 'nav.workspace' | t }}</div>
+
+    <nav class="teacher-nav" [attr.aria-label]="'nav.workspace' | t">
+
+      <a class="nav-item" routerLink="/teacher" routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="8" height="8" rx="2"/>
+          <rect x="13" y="3" width="8" height="5" rx="2"/>
+          <rect x="13" y="10" width="8" height="11" rx="2"/>
+          <rect x="3" y="13" width="8" height="8" rx="2"/>
+        </svg>
+        <span>{{ 'nav.overview' | t }}</span>
+      </a>
+
+      <a class="nav-item" routerLink="/teacher/analytics" routerLinkActive="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 3v18h18"/>
+          <path d="m7 14 4-4 4 3 6-7"/>
+          <path d="M17 6h4v4"/>
+        </svg>
+        <span>{{ 'nav.analytics' | t }}</span>
+      </a>
+
+    </nav>
+
+    <div class="sidebar-caption">{{ 'nav.management' | t }}</div>
+
+    <nav class="teacher-nav" [attr.aria-label]="'nav.management' | t">
+
+      <a class="nav-item" routerLink="/teacher" fragment="create-quiz">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+          <rect x="3" y="3" width="18" height="18" rx="4"/>
+        </svg>
+        <span>{{ 'nav.create' | t }}</span>
+      </a>
+
+      <a class="nav-item" routerLink="/teacher" fragment="my-quizzes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 1 4 17.5z"/>
+          <path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20"/>
+          <path d="M8 6h8M8 10h6"/>
+        </svg>
+        <span>{{ 'nav.quizzes' | t }}</span>
+      </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-help">
+        <div class="help-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M9.5 9a2.5 2.5 0 1 1 4.3 1.7c-1.1 1-1.8 1.4-1.8 3"/>
+            <path d="M12 17h.01"/>
+          </svg>
+        </div>
+        <strong>{{ 'teacher.helpTitle' | t }}</strong>
+        <p>{{ 'teacher.helpText' | t }}</p>
+      </div>
+    </div>
+
+  </aside>
+
+
+  <!-- MAIN COLUMN -->
+  <div class="teacher-main">
+
+    <header class="teacher-topbar">
+
+      <div class="breadcrumb">
+        <span>{{ 'nav.crumb' | t }}</span>
+        <span aria-hidden="true">/</span>
+        <strong>{{ pageTitleKey() | t }}</strong>
+      </div>
+
+      <div class="teacher-profile">
+
+        <app-language-switch />
+
+        <div class="profile-avatar" aria-hidden="true">
+          {{ teacherName().charAt(0).toUpperCase() }}
+        </div>
+
+        <div class="profile-info">
+          <strong>{{ teacherName() }}</strong>
+          <small>{{ 'teacher.account' | t }}</small>
+        </div>
+
+        <button type="button" class="header-logout" (click)="logout()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 17l5-5-5-5"/>
+            <path d="M15 12H3"/>
+            <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+          </svg>
+          <span>{{ 'app.logout' | t }}</span>
+        </button>
+
+      </div>
+
+    </header>
+
+    <!-- the current teacher page appears here -->
+    <router-outlet />
+
+  </div>
+
+</div>

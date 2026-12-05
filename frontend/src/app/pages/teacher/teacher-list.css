@@ -130,44 +130,12 @@
 /* RESPONSIVE */
 
 @media (max-width: 1050px) {
-  .teacher-sidebar {
-    width: 210px;
-  }
-
   .teacher-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 750px) {
-  .teacher-sidebar {
-    width: 68px;
-    padding: 22px 10px;
-  }
-
-  .teacher-brand {
-    justify-content: center;
-    padding: 0;
-    font-size: 0;
-    margin-bottom: 35px;
-  }
-
-  .sidebar-caption,
-  .nav-item span,
-  .sidebar-help {
-    display: none;
-  }
-
-  .nav-item {
-    justify-content: center;
-    padding: 13px 5px;
-  }
-
-  .nav-item svg {
-    width: 22px;
-    height: 22px;
-  }
-
   .teacher-content {
     padding: 25px 20px 45px;
   }
@@ -179,21 +147,9 @@
   .welcome-art svg {
     width: 110px;
   }
-
-  .teacher-profile div:last-child {
-    display: none;
-  }
 }
 
 @media (max-width: 550px) {
-  .teacher-topbar {
-    padding: 0 17px;
-  }
-
-  .breadcrumb {
-    font-size: .75rem;
-  }
-
   .teacher-content {
     padding: 20px 13px 40px;
   }
@@ -388,87 +344,6 @@
   cursor: pointer;
   font-family: inherit;
 }
-
-.teacher-sidebar .nav-item {
-  border: none;
-  width: 100%;
-  text-align: left;
-  cursor: pointer;
-  font-family: inherit;
-  background-color: transparent;
-}
-
-.teacher-sidebar .nav-item.active {
-  background: #eee8f2;
-}
-.teacher-layout {
-  display: flex;
-  min-height: 100vh;
-  align-items: stretch;
-}
-
-.teacher-sidebar {
-  min-height: 100vh;
-  align-self: stretch;
-}
-
-.teacher-main {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-.teacher-content {
-  flex: 1;
-}
-
-.sidebar-bottom {
-  margin-top: auto;
-  padding-top: 25px;
-}
-
-.sidebar-footer {
-  border-top: 1px solid #eeeaf0;
-  margin-top: 19px;
-  padding: 17px 5px 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  text-align: center;
-}
-
-.footer-brand-icon {
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  background: #eee8f2;
-  color: #9986a8;
-}
-
-.footer-brand-icon svg {
-  width: 18px;
-  height: 18px;
-}
-
-.sidebar-footer span {
-  font-size: .7rem;
-  color: #8d8495;
-  font-weight: 700;
-}
-
-.sidebar-footer small {
-  font-size: .64rem;
-  color: #b1aab5;
-}
-
-@media (max-width: 750px) {
-  .sidebar-footer {
-    display: none;
-  }
-}
 .selected-file {
   display: flex;
   align-items: center;
@@ -511,62 +386,4 @@
   background: #e4dce9;
   color: #75617f;
   transform: translateY(-1px);
-}
-.brand-mark {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 13px;
-  background: #eee7f1;
-  color: #9986a8;
-}
-
-.brand-mark svg {
-  width: 23px;
-  height: 23px;
-}
-.teacher-profile {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.header-logout {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  margin-left: 12px;
-  border-radius: 11px;
-  background: #f5e9ec;
-  color: #ae7d8a;
-  border: 1px solid #f0dfe4;
-  font-family: inherit;
-  font-size: .8rem;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: none;
-  transition: .2s ease;
-}
-
-.header-logout svg {
-  width: 18px;
-  height: 18px;
-}
-
-.header-logout:hover {
-  background: #eddae0;
-  transform: translateY(-2px);
-}
-
-@media (max-width: 550px) {
-  .header-logout {
-    padding: 9px;
-    margin-left: 3px;
-  }
-
-  .header-logout span {
-    display: none;
-  }
 }
