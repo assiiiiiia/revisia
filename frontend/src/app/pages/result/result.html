@@ -121,6 +121,15 @@
                 </div>
               </div>
             }
+
+            @if (!item.correct) {
+              <app-explain-box
+                [question]="item.questionText"
+                [options]="options(item.questionId)"
+                [selectedIndex]="item.selectedIndex ?? -1"
+                [correctIndex]="item.correctIndex ?? -1"
+                [teacherExplanation]="item.explanation ?? ''" />
+            }
           </article>
         }
       </section>

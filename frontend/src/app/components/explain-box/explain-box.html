@@ -1,0 +1,39 @@
+@switch (state()) {
+  @case ('idle') {
+    <button type="button" class="ai-btn" [disabled]="options().length === 0" (click)="ask()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 1c.8 6.3 4.7 10.2 11 11-6.3.8-10.2 4.7-11 11-.8-6.3-4.7-10.2-11-11 6.3-.8 10.2-4.7 11-11z" />
+      </svg>
+      {{ 'explain.button' | t }}
+    </button>
+  }
+  @default {
+    <div class="ai-card">
+      <header>
+        <span class="ai-badge">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 1c.8 6.3 4.7 10.2 11 11-6.3.8-10.2 4.7-11 11-.8-6.3-4.7-10.2-11-11 6.3-.8 10.2-4.7 11-11z" />
+          </svg>
+          {{ 'explain.title' | t }}
+        </span>
+        @if (state() === 'waiting' || state() === 'typing') {
+          <button type="button" class="link" (click)="stop()">{{ 'explain.stop' | t }}</button>
+        }
+      </header>
+
+      @if (state() === 'waiting') {
+        <p class="thinking">{{ 'explain.thinking' | t }}<span class="dots"></span></p>
+      }
+
+      <p class="text">{{ shown() }}@if (state() === 'typing') {<span class="cursor"></span>}</p>
+
+      @if (state() === 'error') {
+        <p class="err" role="alert">{{ 'explain.error' | t }}</p>
+        <button type="button" class="link" (click)="ask()">{{ 'explain.retry' | t }}</button>
+      }
+      @if (state() === 'done') {
+        <button type="button" class="link" (click)="ask()">{{ 'explain.again' | t }}</button>
+      }
+    </div>
+  }
+}

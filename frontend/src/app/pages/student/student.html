@@ -151,7 +151,52 @@
         <h2>{{ 'student.resultsTitle' | t }}</h2>
         <p>{{ 'student.resultsText' | t }}</p>
       </div>
+      @if (attempts().length > 0) {
+        <span class="count">{{ filtered().length }} / {{ attempts().length }}</span>
+      }
     </header>
+
+    @if (attempts().length > 0) {
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <input
+            type="text"
+            [value]="query()"
+            (input)="query.set($any($event.target).value)"
+            [placeholder]="'student.searchPlaceholder' | t"
+            [attr.aria-label]="'student.searchPlaceholder' | t"
+          />
+          @if (query()) {
+            <button type="button" class="clear" (click)="query.set('')" [attr.aria-label]="'student.clear' | t">×</button>
+          }
+        </div>
+
+        <label class="sort">
+          <span>{{ 'student.sortBy' | t }}</span>
+          <select (change)="sort.set($any($event.target).value)">
+            @for (s of sorts; track s) {
+              <option [value]="s" [selected]="sort() === s">{{ ('student.sort.' + s) | t }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <div class="chips-row" role="group" [attr.aria-label]="'student.filterLabel' | t">
+        @for (f of filters; track f) {
+          <button
+            type="button"
+            class="fchip"
+            [class.active]="scoreFilter() === f"
+            [attr.data-tone]="f"
+            [attr.aria-pressed]="scoreFilter() === f"
+            (click)="scoreFilter.set(f)"
+          >
+            {{ ('student.filter.' + f) | t }} <b>{{ counts()[f] }}</b>
+          </button>
+        }
+      </div>
+    }
 
     @if (!loading() && attempts().length === 0) {
       <div class="empty">
@@ -159,15 +204,25 @@
         <h3>{{ 'student.noResultsTitle' | t }}</h3>
         <p>{{ 'student.noResultsText' | t }}</p>
       </div>
+    } @else if (attempts().length > 0 && filtered().length === 0) {
+      <div class="empty">
+        <img src="/images/mood-keep.svg" alt="" />
+        <h3>{{ 'student.noMatchTitle' | t }}</h3>
+        <p>{{ 'student.noMatchText' | t }}</p>
+        <button type="button" class="btn ghost" (click)="resetFilters()">{{ 'student.resetFilters' | t }}</button>
+      </div>
     } @else {
       <ul class="results">
-        @for (a of attempts(); track a.id) {
+        @for (a of filtered(); track a.id) {
           <li>
             <button type="button" class="result" (click)="openResult(a.id)">
               <span [class]="'badge ' + scoreClass(a.scoreOn20)">{{ a.scoreOn20 }}</span>
               <div class="result-main">
                 <strong>{{ titleOf(a.quizId) }}</strong>
-                <small>{{ a.createdAt | date: 'medium' }} · {{ 'student.correctOf' | t: { correct: a.correctCount, total: a.total } }}</small>
+                <small>
+                  {{ a.createdAt | date: 'medium' }} ·
+                  {{ 'student.correctOf' | t: { correct: a.correctCount, total: a.total } }}
+                </small>
                 <div class="meter">
                   <span [class]="scoreClass(a.scoreOn20)" [style.width.%]="a.scoreOn20 * 5"></span>
                 </div>

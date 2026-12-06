@@ -119,6 +119,53 @@ export class Student {
   scoreClass(score: number) {
     return score >= 15 ? 'great' : score >= 10 ? 'ok' : 'low';
   }
+    // ---------- results: search / filter / sort ----------
+  query = signal('');
+  scoreFilter = signal<'all' | 'great' | 'ok' | 'low'>('all');
+  sort = signal<'newest' | 'oldest' | 'best' | 'worst'>('newest');
+
+  filters = ['all', 'great', 'ok', 'low'] as const;
+  sorts = ['newest', 'oldest', 'best', 'worst'] as const;
+
+  // number shown on each chip
+  counts = computed(() => {
+    const c = { all: this.attempts().length, great: 0, ok: 0, low: 0 };
+    for (const a of this.attempts()) c[this.scoreClass(a.scoreOn20) as 'great' | 'ok' | 'low']++;
+    return c;
+  });
+
+  // attempts are already newest first
+  filtered = computed(() => {
+    const q = this.normalize(this.query().trim());
+    const f = this.scoreFilter();
+
+    const list = this.attempts().filter(
+      (a) =>
+        (f === 'all' || this.scoreClass(a.scoreOn20) === f) &&
+        (!q || this.normalize(this.titleOf(a.quizId)).includes(q)),
+    );
+
+    switch (this.sort()) {
+      case 'oldest':
+        return [...list].reverse();
+      case 'best':
+        return [...list].sort((x, y) => y.scoreOn20 - x.scoreOn20);
+      case 'worst':
+        return [...list].sort((x, y) => x.scoreOn20 - y.scoreOn20);
+      default:
+        return list;
+    }
+  });
+
+  // "Écrit" matches "ecrit": no accents, no case
+  private normalize(s: string) {
+    return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  }
+
+  resetFilters() {
+    this.query.set('');
+    this.scoreFilter.set('all');
+  }
 
   scrollTo(id: string) {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });

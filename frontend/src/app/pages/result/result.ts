@@ -3,11 +3,11 @@ import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Api } from '../../core/api';
 import { TPipe } from '../../core/t.pipe';
-import { Attempt } from '../../core/models';
-
+import { Attempt, StudentQuiz } from '../../core/models';
+import { ExplainBox } from '../../components/explain-box/explain-box';
 @Component({
   selector: 'app-result',
-  imports: [DatePipe, TPipe],
+  imports: [DatePipe, TPipe, ExplainBox],
   templateUrl: './result.html',
   styleUrl: './result.css',
 })
@@ -19,6 +19,7 @@ export class Result {
   private attemptId = Number(this.route.snapshot.paramMap.get('id'));
 
   attempt = signal<Attempt | null>(null);
+  quiz = signal<StudentQuiz | null>(null);
   loading = signal(true);
   error = signal('');
   letters = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -54,13 +55,26 @@ export class Result {
     this.api.getAttempt?.(this.attemptId)?.subscribe({
       next: (res) => {
         this.attempt.set(res);
-        this.loading.set(false);
+        this.api.studentQuiz(res.quizId).subscribe({
+          next: (quiz) => {
+            this.quiz.set(quiz);
+            this.loading.set(false);
+          },
+          error: () => {
+            this.error.set('result.errorLoad');
+            this.loading.set(false);
+          },
+        });
       },
       error: () => {
         this.error.set('result.errorLoad');
         this.loading.set(false);
       },
     });
+  }
+
+  options(questionId: number): string[] {
+    return this.quiz()?.questions.find((question) => question.id === questionId)?.options ?? [];
   }
 
   back() {
